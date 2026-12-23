@@ -1,0 +1,18 @@
+Build:
+./build_app.sh
+
+Build with a disk image (.dmg):
+./build_app.sh --dmg
+
+Build and copy to /Applications:
+./build_app.sh --install
+
+Tests:
+./run_tests.sh
+
+Result:
+dist/BeneNote++.app
+dist/BeneNote++.dmg
+
+Open tabs and unsaved texts are stored in:
+~/Library/Application Support/BeneNote++
