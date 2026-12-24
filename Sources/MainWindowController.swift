@@ -1,5 +1,6 @@
 // The window: tabs on top, the editor of the selected tab below. Opening, saving, closing and the session are here.
 import AppKit
+import UniformTypeIdentifiers
 
 final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextViewDelegate, NSMenuItemValidation {
     private let store: SessionStore
@@ -48,6 +49,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         tabBar.onMove = { [weak self] in self?.move($0, $1) }
         tabBar.onNew = { [weak self] in self?.newTab(nil) }
         tabBar.onToggleTheme = { [weak self] in self?.toggleTheme(nil) }
+        tabBar.onTogglePreview = { [weak self] in self?.togglePreview(nil) }
         tabBar.onDropFiles = { [weak self] in self?.open($0) }
         tabBar.menuForTab = { [weak self] in self?.menu($0) }
 
@@ -114,7 +116,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
     private func show(_ index: Int) {
         selected = index
         let doc = current
-        let content: NSView = doc.loadError == nil ? doc.scrollView : errorLabel
+        // Save As can turn a Markdown file into something else.
+        if !doc.isMarkdown { doc.preview = nil }
+        let content: NSView = doc.loadError != nil ? errorLabel : doc.preview ?? doc.scrollView
         if content.superview !== editorArea {
             editorArea.subviews.forEach { $0.removeFromSuperview() }
             content.frame = content === errorLabel ? editorArea.bounds.insetBy(dx: 40, dy: max(editorArea.bounds.height / 2 - 40, 0)) : editorArea.bounds
@@ -122,6 +126,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         }
         if let error = doc.loadError {
             errorLabel.stringValue = "\(doc.url?.path ?? doc.title)\n\n\(error)"
+        } else if let preview = doc.preview, let url = doc.url {
+            window?.makeFirstResponder(preview)
+            preview.show(doc.text, of: url)
         } else {
             window?.makeFirstResponder(doc.textView)
             doc.applyPendingPosition()
@@ -131,6 +138,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
     }
 
     func refreshTabs() {
+        tabBar.updatePreviewButton(visible: current.isMarkdown, active: current.preview != nil)
         tabBar.update(documents.map {
             TabInfo(title: $0.title, tooltip: $0.url?.path ?? $0.title, modified: $0.isModified, unavailable: $0.loadError != nil)
         }, selected: selected)
@@ -285,7 +293,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         doc.detectLanguage()
         doc.textView.breakUndoCoalescing()
         doc.markSaved()
-        refreshTabs()
+        if doc === current, doc.preview != nil { show(selected) } else { refreshTabs() }
         sessionChanged()
         return true
     }
@@ -339,6 +347,31 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         show(selected)
     }
 
+    @objc func togglePreview(_ sender: Any?) {
+        let doc = current
+        if doc.preview != nil { doc.preview = nil } else if doc.isMarkdown { showPreview(doc) }
+        show(selected)
+    }
+
+    private func showPreview(_ doc: Document) {
+        let preview = MarkdownPreview()
+        preview.onOpenFile = { [weak self] in self?.openLinked($0) }
+        preview.onDropFiles = { [weak self] in self?.open($0) }
+        doc.preview = preview
+    }
+
+    /// A link in a preview: Markdown continues as a preview, other texts open in the editor, and the rest is only shown in Finder.
+    func openLinked(_ url: URL) {
+        let isText = Language.detect(fileName: url.lastPathComponent, text: "") != nil
+            || UTType(filenameExtension: url.pathExtension)?.conforms(to: .text) == true
+        guard isText || !FileManager.default.fileExists(atPath: url.path) else {
+            return NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
+        let before = current
+        open([url])
+        if current !== before, current.isMarkdown, current.preview == nil { togglePreview(nil) }
+    }
+
     private func applyTheme() {
         let theme = Theme.current
         // Also colours menus, dialogs and the find bar. The text views have their own, light appearance.
@@ -354,6 +387,9 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         switch item.action {
         case #selector(toggleTheme): item.state = Theme.current.dark ? .on : .off
         case #selector(toggleWordWrap): item.state = Document.wrapsLines ? .on : .off
+        case #selector(togglePreview):
+            item.state = current.preview != nil ? .on : .off
+            return current.isMarkdown
         case #selector(saveFile), #selector(saveFileAs): return current.loadError == nil
         case #selector(revealFromMenu): return documents.indices.contains(item.tag) && documents[item.tag].url != nil
         default: break

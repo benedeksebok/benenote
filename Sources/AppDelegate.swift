@@ -91,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let view = submenu("View")
         add(view, "Word Wrap", #selector(C.toggleWordWrap), target: controller)
+        add(view, "Markdown Preview", #selector(C.togglePreview), "v", [.command, .shift], target: controller)
         add(view, "Dark Theme", #selector(C.toggleTheme), "d", [.command, .shift], target: controller)
 
         let window = submenu("Window")

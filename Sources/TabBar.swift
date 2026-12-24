@@ -1,4 +1,4 @@
-// The row of tabs, with the buttons for a new tab and for the theme.
+// The row of tabs, with the buttons for the Markdown preview, a new tab and the theme.
 import AppKit
 
 struct TabInfo {
@@ -169,11 +169,14 @@ final class TabBar: NSView {
     var onMove: ((Int, Int) -> Void)?
     var onNew: (() -> Void)?
     var onToggleTheme: (() -> Void)?
+    var onTogglePreview: (() -> Void)?
     var onDropFiles: (([URL]) -> Void)?
     var menuForTab: ((Int) -> NSMenu?)?
 
     private let clip = NSView()
     private(set) var tabs: [TabView] = []
+    /// Only visible for Markdown files.
+    let previewButton = symbolButton("eye", "Show Preview", 13)
     private let newButton = symbolButton("plus", "New Tab", 13)
     private let themeButton = symbolButton("moon", "Switch Theme", 13)
     private var offset: CGFloat = 0
@@ -187,7 +190,10 @@ final class TabBar: NSView {
         clip.clipsToBounds = true
         clip.setAccessibilityElement(true)
         clip.setAccessibilityRole(.tabGroup)
-        [clip, newButton, themeButton].forEach(addSubview)
+        [clip, previewButton, newButton, themeButton].forEach(addSubview)
+        previewButton.isHidden = true
+        previewButton.target = self
+        previewButton.action = #selector(togglePreview)
         newButton.target = self
         newButton.action = #selector(newTab)
         themeButton.target = self
@@ -199,6 +205,17 @@ final class TabBar: NSView {
 
     @objc private func newTab() { onNew?() }
     @objc private func toggleTheme() { onToggleTheme?() }
+    @objc private func togglePreview() { onTogglePreview?() }
+
+    /// Call before update, which makes room for the button.
+    func updatePreviewButton(visible: Bool, active: Bool) {
+        let label = active ? "Back to Editing" : "Show Preview"
+        previewButton.isHidden = !visible
+        previewButton.image = NSImage(systemSymbolName: active ? "pencil" : "eye", accessibilityDescription: label)!
+            .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
+        previewButton.toolTip = label
+        previewButton.setAccessibilityLabel(label)
+    }
 
     func update(_ infos: [TabInfo], selected: Int) {
         while tabs.count > infos.count { tabs.removeLast().removeFromSuperview() }
@@ -225,7 +242,7 @@ final class TabBar: NSView {
             .withSymbolConfiguration(.init(pointSize: 13, weight: .medium))
         themeButton.toolTip = label
         themeButton.setAccessibilityLabel(label)
-        [newButton, themeButton].forEach { $0.contentTintColor = theme.dimText }
+        [previewButton, newButton, themeButton].forEach { $0.contentTintColor = theme.dimText }
         tabs.forEach { $0.refresh() }
         needsDisplay = true
     }
@@ -251,7 +268,8 @@ final class TabBar: NSView {
     }
 
     private func arrange(reveal: Bool, animated: Bool = false) {
-        clip.frame = NSRect(x: 0, y: 1, width: max(bounds.width - 72, 0), height: bounds.height - 1)
+        clip.frame = NSRect(x: 0, y: 1, width: max(bounds.width - (previewButton.isHidden ? 72 : 102), 0), height: bounds.height - 1)
+        previewButton.frame = NSRect(x: bounds.width - 96, y: (bounds.height - 26) / 2, width: 28, height: 26)
         newButton.frame = NSRect(x: bounds.width - 66, y: (bounds.height - 26) / 2, width: 28, height: 26)
         themeButton.frame = NSRect(x: bounds.width - 36, y: (bounds.height - 26) / 2, width: 28, height: 26)
         let widths = tabs.map(\.preferredWidth)

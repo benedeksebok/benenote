@@ -48,6 +48,8 @@ final class Document: NSObject, NSTextStorageDelegate {
     let textView: EditorTextView
     let scrollView = NSScrollView()
     let highlighter: Highlighter
+    /// The formatted view, while it is shown instead of the editor.
+    var preview: MarkdownPreview?
     private var lineNumbers: LineNumberView!
     private var lineCache: LineIndex?
     var lines: LineIndex {
@@ -59,6 +61,7 @@ final class Document: NSObject, NSTextStorageDelegate {
 
     var title: String { url?.lastPathComponent ?? untitledName }
     var text: String { textView.string }
+    var isMarkdown: Bool { loadError == nil && highlighter.language?.style == .markdown }
     var isPristine: Bool { url == nil && !isModified && textView.textStorage!.length == 0 }
 
     private static let attributes: [NSAttributedString.Key: Any] = {
@@ -145,6 +148,7 @@ final class Document: NSObject, NSTextStorageDelegate {
     func applyTheme() {
         textView.backgroundColor = Theme.current.page
         scrollView.backgroundColor = Theme.current.page
+        preview?.applyTheme()
         lineNumbers.needsDisplay = true
     }
 
