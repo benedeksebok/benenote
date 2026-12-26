@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeneNote++</title>
+<meta name="description" content="BeneNote++ is a tabbed text editor for macOS. Quit any time: every tab comes back, unsaved text included.">
+<meta name="theme-color" content="#f5edc9">
+<meta property="og:title" content="BeneNote++">
+<meta property="og:description" content="A tabbed text editor for the Mac that never loses your unsaved text.">
+<meta property="og:image" content="https://benedeksebok.github.io/benenote/images/share.jpg">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header class="bar"><div class="dots">
+  <nav aria-label="Page">
+    <a class="logo" href="#top"><img src="images/icon.png" alt="" width="40" height="40">BeneNote++</a>
+    <a href="#keep">Unsaved</a><a href="#code">Code</a><a href="#markdown">Markdown</a><a href="#more">Features</a><a href="#shortcuts">Shortcuts</a><a href="#download">Download</a>
+  </nav>
+</div></header>
+
+<div class="band dots top">
+  <div class="intro">
+    <div>
+      <h1>BeneNote<span>++</span></h1>
+      <p>The text editor you can just close. Your tabs come back the way you left them, even the ones you never saved.</p>
+    </div>
+    <p class="get"><a class="btn" href="https://github.com/benedeksebok/benenote/releases/download/v1.1/BeneNote%2B%2B.dmg">Download for Mac</a></p>
+  </div>
+</div>
+
+<main>
+<section class="views dots" aria-label="Three examples in BeneNote++">
+  <input type="radio" name="view" id="text" checked>
+  <input type="radio" name="view" id="code-view">
+  <input type="radio" name="view" id="find">
+  <div class="dock">
+    <div class="tabs"><label for="text">Notes</label><label for="code-view">Code</label><label for="find">Replace</label></div>
+    <div class="notes"><p class="text">Everything you’re in the middle of, in one window.</p><p class="code">Colors that help you read, chosen by the file extension.</p><p class="find">Change a word once, or everywhere.</p></div>
+  </div>
+  <div class="stage">
+    <img class="text" src="images/notes.webp" alt="BeneNote++ in the dark theme: a trip plan on a paper-colored page, with four tabs, two of them marked as unsaved" width="2128" height="1452" fetchpriority="high">
+    <img class="code" src="images/code.webp" alt="A Python file in the light theme, with colored keywords, strings and comments" width="2128" height="1452">
+    <img class="find" src="images/replace.webp" alt="The find and replace bar above an invitation, changing Saturday to Sunday" width="2128" height="1452">
+  </div>
+</section>
+
+<section class="band" id="keep">
+  <h2>Quit now, save later</h2>
+  <ol class="steps">
+    <li><h3>Write something down</h3><p>Open a tab and type. It doesn’t need a name or a folder yet.</p></li>
+    <li><h3>Quit</h3><p>BeneNote++ closes without asking. The files on your disk change only when you save them.</p></li>
+    <li><h3>Carry on</h3><p>Next time every tab is back, with its unsaved text. The backup is written while you type, so it survives a crash too.</p></li>
+  </ol>
+</section>
+
+<section class="band dots" id="code">
+  <h2>Reads 26 languages in color</h2>
+  <p class="lead">Open a file and the colors are there. In HTML, the CSS and JavaScript inside are colored too.</p>
+  <div class="langs">
+    <div><h3>Programming</h3><ul><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>Swift</li><li>C</li><li>C++</li><li>Objective-C</li><li>C#</li><li>Java</li><li>Kotlin</li><li>Go</li><li>Rust</li><li>PHP</li><li>Ruby</li><li>SQL</li><li>Shell</li><li>Batch</li></ul></div>
+    <div><h3>Web and data</h3><ul><li>HTML</li><li>XML</li><li>CSS</li><li>SCSS</li><li>JSON</li><li>YAML</li><li>TOML</li><li>INI</li><li>Markdown</li></ul></div>
+  </div>
+</section>
+
+<section class="band" id="markdown">
+  <h2>See your Markdown finished</h2>
+  <p class="lead">Click the eye on the tab bar to see the page with its tables, task lists and images. The pencil takes you back to the text.</p>
+  <div class="panels">
+    <figure><img src="images/markdown-text.webp" alt="A Markdown file about a reading club, shown as text with colored headings" width="1240" height="1120" loading="lazy"><figcaption><b>Text</b></figcaption></figure>
+    <figure><img src="images/markdown-preview.webp" alt="The same file as a formatted page with headings and a table" width="1240" height="1120" loading="lazy"><figcaption><b>Preview</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="band dots" id="more">
+  <h2>Small things that help</h2>
+  <dl>
+    <div><dt>Two themes</dt><dd>Dark around a paper-colored page, or light all over.</dd></div>
+    <div><dt>Your order</dt><dd>Drag the tabs to rearrange them. An orange dot marks unsaved changes.</dd></div>
+    <div><dt>Files stay as they were</dt><dd>Encoding and line endings are kept when you save.</dd></div>
+    <div><dt>Changed elsewhere?</dt><dd>Files edited in another app refresh. You’re asked before a newer version is replaced.</dd></div>
+    <div><dt>Line numbers</dt><dd>They stay beside the text, even when long lines wrap.</dd></div>
+    <div><dt>Word wrap</dt><dd>Turn it on or off for every tab in the View menu.</dd></div>
+    <div><dt>Drag and drop</dt><dd>Drop files on the window to open them.</dd></div>
+    <div><dt>Status bar</dt><dd>Language, length, cursor position, line endings and encoding.</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="shortcuts">
+  <h2>Shortcuts</h2>
+  <div class="two">
+    <dl class="keys">
+      <div><dt><kbd>⌘N</kbd></dt><dd>New tab</dd></div>
+      <div><dt><kbd>⌘O</kbd></dt><dd>Open</dd></div>
+      <div><dt><kbd>⌘S</kbd></dt><dd>Save</dd></div>
+      <div><dt><kbd>⇧⌘S</kbd></dt><dd>Save as</dd></div>
+      <div><dt><kbd>⌘W</kbd></dt><dd>Close tab</dd></div>
+      <div><dt><kbd>⌃Tab</kbd></dt><dd>Next tab</dd></div>
+      <div><dt><kbd>⌘F</kbd></dt><dd>Find</dd></div>
+      <div><dt><kbd>⌥⌘F</kbd></dt><dd>Replace</dd></div>
+      <div><dt><kbd>⌘G</kbd></dt><dd>Next match</dd></div>
+      <div><dt><kbd>⌘Z</kbd></dt><dd>Undo</dd></div>
+      <div><dt><kbd>⇧⌘V</kbd></dt><dd>Markdown</dd></div>
+      <div><dt><kbd>⇧⌘D</kbd></dt><dd>Theme</dd></div>
+    </dl>
+    <div class="facts">
+      <p>Double-click the empty part of the tab bar for a new tab. Middle-click a tab to close it.</p>
+      <p>Your tabs and unsaved texts are stored only on your Mac. They aren’t encrypted, so keep passwords somewhere else.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dots" id="download">
+  <h2>Download BeneNote++</h2>
+  <div class="two files">
+    <div><h3>Mac</h3><p>For Apple silicon and macOS 13 or later. Open the file and drag BeneNote++ to Applications.</p><a class="btn" href="https://github.com/benedeksebok/benenote/releases/download/v1.1/BeneNote%2B%2B.dmg">Download for Mac</a></div>
+    <div><h3>First start</h3><p>Your Mac blocks the app the first time, because it isn’t notarized by Apple. Try to open it once, then go to System Settings, Privacy &amp; Security and click Open Anyway.</p><p>macOS also asks before BeneNote++ opens files from places like your Desktop or Documents folder.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><p>BeneNote++</p><p><a href="privacy.html">Privacy policy</a></p><p>© Benedek Sebők</p></footer>
+<a class="up" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></a>
+<script>
+{ // the header gets thinner on scroll; further down the "back to top" button appears
+  const bar = document.querySelector('.bar'), up = document.querySelector('.up');
+  const thin = () => { bar.classList.toggle('thin', scrollY > 24); up.classList.toggle('on', scrollY > innerHeight * .6); };
+  addEventListener('scroll', thin, { passive: true }); thin();
+}
+</script>
+</body>
+</html>
