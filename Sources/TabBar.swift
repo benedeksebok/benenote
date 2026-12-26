@@ -80,6 +80,8 @@ final class TabView: NSView {
     var index = 0
     var info = TabInfo(title: "", tooltip: "", modified: false, unavailable: false)
     var isSelected = false
+    /// The next tab is the selected one: no separator between them.
+    var isBeforeSelected = false
     private var hovered = false
     let closeButton = CloseButton(frame: .zero)
     private static let font = NSFont.systemFont(ofSize: 12)
@@ -137,7 +139,7 @@ final class TabView: NSView {
             }
             NSGraphicsContext.restoreGraphicsState()
         }
-        if !isSelected {
+        if !isSelected && !isBeforeSelected {
             theme.border.setFill()
             NSRect(x: bounds.width - 1, y: 8, width: 1, height: bounds.height - 16).fill()
         }
@@ -230,6 +232,7 @@ final class TabBar: NSView {
             tabs[i].index = i
             tabs[i].info = info
             tabs[i].isSelected = i == selected
+            tabs[i].isBeforeSelected = i + 1 == selected
             tabs[i].refresh()
         }
         arrange(reveal: true, animated: dragged != nil)
