@@ -24,6 +24,7 @@ struct Theme {
         .comment: rgb(0x008000), .string: rgb(0xA31515), .number: rgb(0x098658), .keyword: rgb(0x0000FF), .type: rgb(0x267F99),
         .function: rgb(0x795E26), .tag: rgb(0x800000), .attribute: rgb(0x0451A5), .directive: rgb(0xAF00DB), .heading: rgb(0x800000),
     ]
+    static let link = rgb(0x0B57D0)
     static func colour(_ kind: TokenKind) -> NSColor { colours[kind]! }
 
     static var current: Theme { UserDefaults.standard.string(forKey: "theme") == "dark" ? darkTheme : light }

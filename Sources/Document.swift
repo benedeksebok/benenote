@@ -4,6 +4,29 @@ import AppKit
 final class EditorTextView: NSTextView {
     weak var document: Document?
     var onDropFiles: (([URL]) -> Void)?
+    var openLink: (URL) -> Void = { NSWorkspace.shared.open($0) }
+
+    /// A double-click on a web address opens it in the browser. The word is selected as usual.
+    override func mouseDown(with event: NSEvent) {
+        let link = event.clickCount == 2 && event.modifierFlags.isDisjoint(with: [.shift, .control, .option, .command])
+            ? webLink(at: convert(event.locationInWindow, from: nil)) : nil
+        // Returns when the button is released.
+        super.mouseDown(with: event)
+        guard let link else { return }
+        // Dragging after the second click selects more words.
+        if let end = NSApp.currentEvent, end.type == .leftMouseUp,
+           hypot(end.locationInWindow.x - event.locationInWindow.x, end.locationInWindow.y - event.locationInWindow.y) > 4 { return }
+        openLink(link)
+    }
+
+    private func webLink(at point: NSPoint) -> URL? {
+        guard let layout = layoutManager, let container = textContainer, layout.numberOfGlyphs > 0 else { return nil }
+        let place = NSPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
+        let glyph = layout.glyphIndex(for: place, in: container)
+        // Beside the text the nearest character is returned.
+        guard layout.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: container).contains(place) else { return nil }
+        return WebLink.find(in: textStorage!.string as NSString, at: layout.characterIndexForGlyph(at: glyph))
+    }
 
     override var acceptableDragTypes: [NSPasteboard.PasteboardType] { super.acceptableDragTypes + [.fileURL] }
 

@@ -13,6 +13,7 @@ A simple tabbed text editor for macOS that never loses your unsaved text. Inspir
 - **Dark and light themes.** The dark theme colors the frame of the window, and the text stays on a light, paper-like page.
 - **Syntax highlighting** for more than 20 languages, chosen by the file extension.
 - **Markdown preview:** the eye button on the tab bar shows a Markdown file formatted, with tables, task lists and images. The pencil goes back to the text.
+- **Web links** open in your default browser when you double-click them in the text. They are colored and underlined, which can be switched off (View menu).
 - **Line numbers** and a **status bar** with the language, the length, the cursor position, the line endings and the encoding.
 - **Word wrap** that can be switched on and off (View menu).
 - **Find and replace** (⌘F, ⌥⌘F).
@@ -45,6 +46,7 @@ Open files with ⌘O, by dropping them on the window, or from Finder with **Open
 | ⌘W, or middle-click on a tab | close tab |
 | ⌃Tab / ⌃⇧Tab | next / previous tab |
 | right-click on a tab | close it, or show the file in Finder |
+| double-click on a web address | open it in the default browser |
 | ⌘Z / ⇧⌘Z | undo / redo |
 | ⌘F / ⌥⌘F | find / find and replace |
 | ⌘G / ⇧⌘G | next / previous match |

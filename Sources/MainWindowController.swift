@@ -347,6 +347,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         show(selected)
     }
 
+    @objc func toggleLinks(_ sender: Any?) {
+        Highlighter.showsLinks.toggle()
+        documents.forEach { $0.highlighter.linksToggled() }
+    }
+
     @objc func togglePreview(_ sender: Any?) {
         let doc = current
         if doc.preview != nil { doc.preview = nil } else if doc.isMarkdown { showPreview(doc) }
@@ -387,6 +392,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSTextVi
         switch item.action {
         case #selector(toggleTheme): item.state = Theme.current.dark ? .on : .off
         case #selector(toggleWordWrap): item.state = Document.wrapsLines ? .on : .off
+        case #selector(toggleLinks): item.state = Highlighter.showsLinks ? .on : .off
         case #selector(togglePreview):
             item.state = current.preview != nil ? .on : .off
             return current.isMarkdown

@@ -5,6 +5,7 @@ import AppKit
 _ = NSApplication.shared
 UserDefaults.standard.set("light", forKey: "theme")
 UserDefaults.standard.removeObject(forKey: "wordWrap")
+UserDefaults.standard.removeObject(forKey: "highlightLinks")
 
 // Encodings and line endings survive opening and saving.
 let samples: [(String, [UInt8])] = [
@@ -262,6 +263,108 @@ doubleClickTitle()
 check(c.window!.frame == small && c.documents.count == tabCount, "and another one restores the size")
 UserDefaults.standard.removeObject(forKey: "AppleActionOnDoubleClick")
 c.window!.orderOut(nil)
+
+// Web addresses. The | marks the clicked character.
+for (marked, expected) in [
+    ("see https://exam|ple.com/a?b=1#c.", "https://example.com/a?b=1#c"), ("|http://a.hu", "http://a.hu"), ("HTTPS://A.hu/|x", "HTTPS://A.hu/x"),
+    ("(www.exa|mple.com)", "https://www.example.com"), ("[a](https://a.hu/|x) b", "https://a.hu/x"),
+    ("[https://a.hu](https://b|.hu)", "https://b.hu"), ("[https://a|.hu](https://b.hu)", "https://a.hu"),
+    ("https://en.wikipedia.org/wiki/A_|(b)", "https://en.wikipedia.org/wiki/A_(b)"), ("<a href=\"https://a.hu/?x=1&amp;|y=2\">", "https://a.hu/?x=1&y=2"),
+    ("https://a.hu/hó%20|1", "https://a.hu/h%C3%B3%201"), ("https://á|.hu/%20", "https://xn--1ca.hu/%20"), ("🙂 'https://a.hu|'", nil), ("s|ee https://a.hu", nil), ("https://a.hu| b", nil),
+    ("read|me.md main.rs", nil), ("http|://", nil), ("ftp://a|.hu", nil), ("me@www.a|.hu", nil), ("a.hu|", nil),
+] as [(String, String?)] {
+    let index = (marked as NSString).range(of: "|").location
+    let found = WebLink.find(in: marked.replacingOccurrences(of: "|", with: "") as NSString, at: index)?.absoluteString
+    check(found == expected, "address in \(marked): \(found ?? "none")")
+}
+c.newTab(nil)
+type(c, "text https://example.com/page\nlast")
+spin()
+let linkView = c.current.textView
+var opened: [String] = []
+linkView.openLink = { opened.append($0.absoluteString) }
+func click(_ index: Int, count: Int = 2, flags: NSEvent.ModifierFlags = [], dx: CGFloat = 0, drag: CGFloat = 0) {
+    let layout = linkView.layoutManager!
+    let rect = layout.boundingRect(forGlyphRange: NSRange(location: layout.glyphIndexForCharacter(at: index), length: 1), in: linkView.textContainer!)
+    let point = linkView.convert(NSPoint(x: rect.midX + linkView.textContainerOrigin.x + dx, y: rect.midY + linkView.textContainerOrigin.y), to: nil)
+    func event(_ type: NSEvent.EventType, _ dx: CGFloat) -> NSEvent {
+        NSEvent.mouseEvent(with: type, location: NSPoint(x: point.x + dx, y: point.y), modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+                           windowNumber: c.window!.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1)!
+    }
+    if drag != 0 { NSApp.postEvent(event(.leftMouseDragged, drag), atStart: false) }
+    NSApp.postEvent(event(.leftMouseUp, drag), atStart: false)
+    linkView.mouseDown(with: event(.leftMouseDown, 0))
+}
+click(15, count: 1)
+click(1)
+click(28, dx: 200)
+click(15, flags: .shift)
+click(15, drag: 60)
+check(opened.isEmpty, "other clicks open nothing: \(opened)")
+click(15)
+check(opened == ["https://example.com/page"] && linkView.selectedRange().length > 0, "a double-click opens the address and selects the word")
+c.remove(c.current)
+
+// Highlighted links, in a tab without a language.
+c.newTab(nil)
+let links = ["https://www.lego.com/hu-hu/product/woodland-mushrooms-11505", "https://claude.ai/artifact/PpmN65CfQZHJBL8xF7WWMy#tab-try-it",
+             "https://claude.ai/artifact/XGsyi7QVBXAeXLhCnSTyNi"]
+type(c, "\n" + links.joined(separator: "\n\n") + "\n\nplain")
+spin()
+let linkDoc = c.current, linkText = linkDoc.text as NSString
+func isLink(_ d: Document, _ i: Int) -> Bool {
+    colourAt(d, i) == Theme.link && d.textView.layoutManager!.temporaryAttribute(.underlineStyle, atCharacterIndex: i, effectiveRange: nil) != nil
+}
+func highlighted() -> [Bool] { (0..<linkText.length).map { isLink(linkDoc, $0) } }
+let expectedLinks = (0..<linkText.length).map { i in links.contains { NSLocationInRange(i, linkText.range(of: $0)) } }
+check(highlighted() == expectedLinks, "exactly the links are highlighted")
+_ = snapshot(c, "links.png")
+// The whole way of the events of a double-click, through the window.
+opened = []
+linkDoc.textView.openLink = { opened.append($0.absoluteString) }
+c.window!.orderFrontRegardless()
+for link in links {
+    let layout = linkDoc.textView.layoutManager!, view = linkDoc.textView
+    let rect = layout.boundingRect(forGlyphRange: NSRange(location: linkText.range(of: link).location + 12, length: 1), in: view.textContainer!)
+    let point = view.convert(NSPoint(x: rect.midX + view.textContainerOrigin.x, y: rect.midY + view.textContainerOrigin.y), to: nil)
+    for count in 1...2 {
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            NSApp.postEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                               windowNumber: c.window!.windowNumber, context: nil, eventNumber: 0, clickCount: count, pressure: 1)!, atStart: false)
+        }
+    }
+    while let event = NSApp.nextEvent(matching: [.leftMouseDown, .leftMouseUp], until: Date().addingTimeInterval(0.2), inMode: .default, dequeue: true) {
+        NSApp.sendEvent(event)
+    }
+}
+c.window!.orderOut(nil)
+check(opened == links, "a double-click opens each of them once: \(opened)")
+check(NSWorkspace.shared.urlForApplication(toOpen: URL(string: links[0])!) != nil, "there is a default browser")
+let linkItem = NSMenuItem(title: "", action: #selector(MainWindowController.toggleLinks), keyEquivalent: "")
+_ = c.validateMenuItem(linkItem)
+check(linkItem.state == .on, "the menu shows that links are highlighted")
+c.toggleLinks(nil)
+_ = c.validateMenuItem(linkItem)
+check(!highlighted().contains(true) && linkItem.state == .off, "the highlighting can be switched off")
+c.toggleLinks(nil)
+check(highlighted() == expectedLinks, "and back on")
+linkDoc.textView.insertText("", replacementRange: linkText.range(of: "https://www"))
+check(!isLink(linkDoc, 3) && isLink(linkDoc, (linkDoc.text as NSString).range(of: links[1]).location), "a damaged address loses its highlight at once")
+c.remove(linkDoc)
+let commented = write("link.py", "# see https://a.hu now\n")
+c.open([commented])
+check(colourAt(c.current, 2) == Theme.colour(.comment) && isLink(c.current, 8) && colourAt(c.current, 19) == Theme.colour(.comment), "links stand out in code too")
+c.toggleLinks(nil)
+check(colourAt(c.current, 8) == Theme.colour(.comment), "and get the colour of the code back")
+c.toggleLinks(nil)
+c.remove(c.current)
+let far = write("far.txt", (1...3000).map { "https://a.hu/\($0)\n" }.joined())
+c.open([far])
+spin()
+c.current.textView.scrollRangeToVisible(NSRange(location: 40000, length: 1))
+spin()
+check(isLink(c.current, c.current.topCharacter + 2), "links are highlighted after scrolling")
+c.remove(c.current)
 
 // A damaged session is put aside, not overwritten.
 try! Data("{".utf8).write(to: folder.appendingPathComponent("session.json"))

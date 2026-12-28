@@ -1,6 +1,6 @@
 # BeneNote++ Privacy Policy
 
-Last updated: 26 December 2026
+Last updated: 28 December 2026
 
 BeneNote++ is a tabbed text editor for macOS.
 
@@ -32,11 +32,11 @@ BeneNote++ connects to the internet in one case: when you preview a Markdown fil
 (https addresses), it downloads those images. The websites that host them can then see your IP address, as when
 you visit a web page. Without the preview, nothing is downloaded. Scripts in the file do not run.
 
-Web links in a preview open in your browser when you click them.
+Web links open in your browser when you click them in a preview, or double-click them in the text.
 
 ## Settings
 
-The app stores its settings on your Mac: the theme, the word wrap and the window position and size.
+The app stores its settings on your Mac: the theme, the word wrap, the highlighting of links and the window position and size.
 
 ## Contact
 

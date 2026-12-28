@@ -10,9 +10,13 @@ Build and copy to /Applications:
 Tests:
 ./run_tests.sh
 
+Zip the files needed in the GitHub repository:
+mkdir -p dist && rm -f dist/BeneNote++-github.zip && zip -rX dist/BeneNote++-github.zip .gitignore LICENSE README.md build.txt build_app.sh run_tests.sh Sources Tests packaging docs screenshots -x "*.DS_Store"
+
 Result:
 dist/BeneNote++.app
 dist/BeneNote++.dmg
+dist/BeneNote++-github.zip
 
 Open tabs and unsaved texts are stored in:
 ~/Library/Application Support/BeneNote++
