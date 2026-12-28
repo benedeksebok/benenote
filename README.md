@@ -26,7 +26,7 @@ A simple tabbed text editor for macOS that never loses your unsaved text. Inspir
 
 Click the eye button, or press ⇧⌘V, to see a Markdown file as a finished page. The picture shows the same file both ways: its text on the left, its preview on the right.
 
-![Two screenshots of the same Markdown file, cut and joined: its text with colored headings, and its preview with a table and a task list](docs/images/markdown.webp)
+![Two screenshots of the same Markdown file, cut and joined: its text with colored headings, and its preview with a table and a task list](screenshots/markdown.png)
 
 ### Highlighted languages
 
