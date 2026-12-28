@@ -22,6 +22,12 @@ A simple tabbed text editor for macOS that never loses your unsaved text. Inspir
 
 ![HTML code with syntax highlighting in the light theme](screenshots/BeneNote++%20screenshot%2002.png)
 
+### Markdown preview
+
+Click the eye button, or press ⇧⌘V, to see a Markdown file as a finished page. The picture shows the same file both ways: its text on the left, its preview on the right.
+
+![Two screenshots of the same Markdown file, cut and joined: its text with colored headings, and its preview with a table and a task list](docs/images/markdown.webp)
+
 ### Highlighted languages
 
 - **Programming:** Python, JavaScript, TypeScript, Swift, C, C++, Objective-C, C#, Java, Kotlin, Go, Rust, PHP, Ruby, SQL, Shell and Windows Batch
