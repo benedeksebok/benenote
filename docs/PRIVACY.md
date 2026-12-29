@@ -1,8 +1,8 @@
 # BeneNote++ Privacy Policy
 
+Last updated: 28 December 2026
 
-BeneNote++ is a tabbed text editor for macOS. This policy covers both the Mac App Store edition and the
-edition downloaded from GitHub.
+BeneNote++ is a tabbed text editor for macOS.
 
 ## Data collection
 
@@ -14,10 +14,6 @@ no advertising and no tracking, and your texts are not sent anywhere.
 BeneNote++ reads the files you open, and the images a Markdown file refers to when you preview it. It checks
 whether another app has changed the files in your open tabs. A file on your disk changes only when you save it.
 
-The Mac App Store edition can open only the files you choose in a panel, drop on its window or open from Finder,
-and for Markdown previews the folders you allow. It remembers them on your Mac, so that your tabs can come back;
-View › Reset Folder Access makes it forget the folders.
-
 macOS may ask for your permission before BeneNote++ can open files in some places, such as Desktop, Documents,
 Downloads, or external and network drives. You can withdraw these permissions any time in
 System Settings › Privacy & Security.
@@ -26,8 +22,7 @@ System Settings › Privacy & Security.
 
 To bring your tabs back after you quit, BeneNote++ stores the list of open tabs, with the location of their
 files and the cursor position, and the full text of tabs with unsaved changes. This is kept on your Mac, in the folder
-~/Library/Application Support/BeneNote++ (in the Mac App Store edition inside
-~/Library/Containers/hu.benedeksebok.benenote/Data). It is not encrypted, so anyone who can use your macOS account can read it.
+~/Library/Application Support/BeneNote++. It is not encrypted, so anyone who can use your macOS account can read it.
 
 The stored copy of a text is deleted after you save the tab, or close it without saving.
 
@@ -41,8 +36,7 @@ Web links open in your browser when you click them in a preview, or double-click
 
 ## Settings
 
-The app stores its settings on your Mac: the theme, the word wrap, the highlighting of links, the window position and size,
-and in the Mac App Store edition the folders you allowed.
+The app stores its settings on your Mac: the theme, the word wrap, the highlighting of links and the window position and size.
 
 ## Contact
 
