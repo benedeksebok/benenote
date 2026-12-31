@@ -13,10 +13,25 @@ Tests:
 Zip the files needed in the GitHub repository:
 mkdir -p dist && rm -f dist/BeneNote++-github.zip && zip -rX dist/BeneNote++-github.zip .gitignore LICENSE README.md build.txt build_app.sh run_tests.sh Sources Tests packaging docs screenshots -x "*.DS_Store"
 
+Zip the files needed for the App Store:
+mkdir -p dist && rm -f dist/BeneNote++-AppStore.zip && zip -rqX dist/BeneNote++-AppStore.zip build.txt AppStore/build.txt AppStore/Sources AppStore/build_appstore.sh AppStore/config.env AppStore/ProvisionProfile AppStore/packaging AppStore/APP_STORE_LISTING.md AppStore/screenshots/appstore -x "*.DS_Store" "*__pycache__*" "AppStore/packaging/screenshots/*" "AppStore/packaging/make_screenshots.sh"
+
+It has everything the App Store build and submission need: source, signing settings, profile, store texts, screenshots.
+Do not publish it (e.g. on GitHub): config.env and the profile are in it.
+The signing certificates are not in it, they must be in the Keychain of the Mac.
+
+Build from the unzipped folder (or from here):
+cd AppStore
+./build_appstore.sh
+
+Output: AppStore/dist/BeneNote++.pkg, upload it with the Transporter app.
+Raise BUILD_NUMBER in AppStore/config.env before every further upload of the same version.
+
 Result:
 dist/BeneNote++.app
 dist/BeneNote++.dmg
 dist/BeneNote++-github.zip
+dist/BeneNote++-AppStore.zip
 
 Open tabs and unsaved texts are stored in:
 ~/Library/Application Support/BeneNote++
